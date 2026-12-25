@@ -22,6 +22,7 @@ tmp/
 *.bot.lock
 .pytest_cache/
 investigation/
+deploy/*.service
 adb.sock
 .adb_relay/
 
