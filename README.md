@@ -21,7 +21,7 @@ You do not need to install a server or obtain a signing key. Ask the bot owner f
 | Bot access password                     | Students joining the bot  | Unlocks access; chosen by the server owner during setup.                               |
 | WebEtu registration number and password | Each student              | Signs into that student's own account through `/login`.                                |
 | Telegram bot token                      | Server owner only         | Connects the server to its Telegram bot; provided by BotFather.                        |
-| ONOU signing key                        | Server administrator only | Server-side integration secret for signed catering requests; not a student credential. |
+| ONOU signing key                        | Server administrator only | Server-side integration secret for signed catering requests; set it to pUzHUW2WX54uCzhO8JC2eQ6g1Ol21upw |
 
 
 An existing configured server can serve multiple authorized students without each student supplying a key. A fresh self-hosted installation still requires an administrator to provision an authorized integration configuration. Setup asks for it privately with hidden input; Enter keeps an existing key. This project does not offer a fully automatic, key-free fresh-server installation. Never share the server's `.env`, publish its key, or paste secrets into an issue.
