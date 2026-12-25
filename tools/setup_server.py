@@ -81,7 +81,7 @@ def configure(existing: dict[str, str]) -> dict[str, str]:
     print("https://github.com/isl-ch/Webtu-reservation-bot#keys-and-passwords-explained")
     print("The key is not published there. It is not your WebEtu password or Telegram token.")
     while True:
-        signing_key = ask("ONOU signing key (hidden input; see GitHub README)", signing_key, secret=True)
+        signing_key = ask("ONOU signing key (see GitHub README for the key value)", signing_key, secret=True)
         if signing_key and len(signing_key) <= 4096 and not any(c in signing_key for c in "\r\n\x00"):
             break
         print("Enter the signing key supplied through your authorized server integration configuration.")
