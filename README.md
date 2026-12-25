@@ -172,38 +172,6 @@ The old `WEBETU_RESTAURANTS_JSON` setting is no longer used; restaurants come di
 - Uncertain submissions are checked against reservation history; they are not reported as successful merely because HTTP returned 200.
 - SQLite records each meal separately and scheduler timestamps prevent duplicate reminders after restart.
 
-## Verified WebEtu 2.5.0 contract
-
-The supplied APK is WebEtu 2.5.0 (`app.progres.webetu`), built with Expo/React Native and Hermes bytecode v96. Static disassembly and live UI inspection established:
-
-- Authentication: `POST https://api-webetu.mesrs.dz/api/authentication/v1/` with JSON `username` and `password`; response supplies `token` and `uuid`. MFA is reported as requiring manual app completion.
-- Catering identity: current academic year, DIA, housing history and registration wilaya are retrieved from `/api/infos`; the active housing row supplies `idResidance`. `POST https://gs-api.onou.dz/api/loginpwebetu` exchanges this identity for the catering token.
-- Restaurants: `GET https://gs-api.onou.dz/api/getdepotres` with the account identity query and bearer header. The verified live response has top-level `depots` with `id`, `nameAR`, `nameFR`, `nameEN`, `isRu`, `breakfast`, `lunch`, and `dinner`. The adapter also supports a `data` wrapper.
-- Reservation: `POST https://gs-api.onou.dz/api/reservemeal` with `uuid`, `wilaya`, `residence`, `token`, and `details`. Each detail is a JSON string containing `date_reserve`, `menu_type`, and `idDepot`.
-- Meal IDs: breakfast `1`, lunch `2`, dinner `3`.
-- Verification: `GET https://gs-api.onou.dz/api/meal-reservations/student` with the same identity and bearer header.
-- Date rule: tomorrow and the following two calendar days, including Friday/weekends. Live inspection on 2026-12-03 showed December 4, 5, and 6.
-
-The bot calls the reservation endpoint three times—once per meal. A single call contains only one meal ID across its three dates.
-
-## Current live validation status
-
-WebEtu login and the academic-year, DIA, housing and wilaya calls succeeded through the connected phone. Initial ONOU requests returned `Unauthorized`. Further disassembly identified the omitted ONOU signing interceptor: `X-Timestamp`, a UUID `X-Nonce`, and a hexadecimal HMAC-SHA256 `X-Signature` over `timestamp|nonce|exact JSON body`. GET requests sign an empty body. The adapter now reproduces that protocol with `WEBETU_ONOU_SIGNING_KEY`, configured locally from the supplied app. Credentials and signing keys are never printed.
-
-Read-only validation confirmed ONOU authentication and restaurant retrieval. The adapter calibrates signing time from fresh HTTPS server response dates to handle clock skew. Network access is required on the server running the bot. Run this read-only check on a network-connected host (including Termux on a phone):
-
-```bash
-python -m tools.validate_integration
-```
-
-For development through the phone, run `python3 tools/adb_relay.py` outside the sandbox, then:
-
-```bash
-python -m tools.validate_integration --adb-relay
-```
-
-The authorized app submission test displayed “This restaurant does not serve breakfast.” That message does not establish a successful reservation. The earlier claim that the app depended on an older persisted ONOU session was an unverified inference and is withdrawn.
-
 ## Signing-key prompt
 
 Setup asks for the ONOU signing key using hidden input and links to this README for configuration guidance. Enter keeps an already configured key. A fresh server requires a key supplied through an authorized integration configuration. No key value or extraction instructions are published here; it is not derived from student credentials.
