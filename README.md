@@ -4,7 +4,7 @@ An unofficial Telegram assistant for Algerian students to configure WebEtu meals
 
 Suggested GitHub description: **Telegram meal-reservation assistant for WebEtu: weekday/weekend restaurant choices, private multi-user accounts, confirmed reservations and local-time reminders.**
 
-## Students: use an existing bot
+## Students: using an existing bot or setting up a new one
 
 You do not need to install a server or obtain a signing key. Ask the bot owner for its Telegram link and access password, then:
 
@@ -24,10 +24,8 @@ You do not need to install a server or obtain a signing key. Ask the bot owner f
 | ONOU signing key                        | Server administrator only | Server-side integration secret for signed catering requests; set it to pUzHUW2WX54uCzhO8JC2eQ6g1Ol21upw |
 
 
-An existing configured server can serve multiple authorized students without each student supplying a key. A fresh self-hosted installation still requires an administrator to provision an authorized integration configuration. Setup asks for it privately with hidden input; Enter keeps an existing key. This project does not offer a fully automatic, key-free fresh-server installation. Never share the server's `.env`, publish its key, or paste secrets into an issue.
-
-For the high-level history of how the signing requirement was discovered and what was verified, see [Integration investigation summary](docs/INTEGRATION_FINDINGS.md). It contains no key values or extraction instructions.
-
+An existing configured server can serve multiple authorized students without each student supplying a key. For a new bot server to be configured, use the setup.sh script, which will ask for some info, one of the is the ONOU key which is provided in the table above. Setup asks for it privately with hidden input; Enter keeps an existing key. Never share the server's `.env`, publish its key, or paste secrets into an issue.
+ 
 The dry-run reservation window is the three consecutive calendar dates immediately after the current date in `Africa/Algiers` (tomorrow, tomorrow + 1, tomorrow + 2), matching the observed three-day window.
 
 Keep dry-run enabled until the displayed restaurants and dates have been reviewed. The bot now discovers the catering wilaya and residence from the authenticated WebEtu profile; the two environment variables are optional overrides. No reservation request is sent in dry-run mode, but login and read-only restaurant retrieval still use the real services.
@@ -42,7 +40,7 @@ bash setup.sh
 
 The script creates `.venv` and installs requirements. With the private server integration configuration already provisioned, it prompts for your BotFather token (hidden input), administrator's numeric Telegram user ID, bot access password, timezone (default `Africa/Algiers`, GMT+01:00), boot runtime (default 20 minutes; 0 means continuous) and dry-run mode. The ONOU key is requested with hidden input; Enter keeps an existing value. No WebEtu credentials are entered in setup; students enter those with `/login` afterward.
 
-For a new host, copy `.env.example` to a private `.env` and have an authorized administrator provision the `WEBETU_ONOU_SIGNING_KEY` prerequisite before running setup. Do not copy another person's complete `.env`: it contains their bot token and account settings. On Debian/Ubuntu, missing prerequisites can be installed with `sudo apt install python3 python3-venv`; Python must be version 3.12 or newer.
+For a new host, copy `.env.example` to a private `.env` and have the stated value above of `WEBETU_ONOU_SIGNING_KEY` prerequisite before running setup. Do not copy another person's complete `.env`: it contains their bot token and account settings. On Debian/Ubuntu, missing prerequisites can be installed with `sudo apt install python3 python3-venv`; Python must be version 3.12 or newer.
 
 It can verify the Telegram token, writes an owner-readable-only `.env`, initializes SQLite and credential encryption, then offers to install and start the systemd boot service. Only that last step requests sudo. Stop any manually running copy before installing the service. New installations default to dry-run; rerunning setup preserves existing mode and encryption key. Existing `.env` WebEtu credentials can be migrated into encrypted storage and are removed from the generated `.env`.
 
@@ -172,6 +170,3 @@ The old `WEBETU_RESTAURANTS_JSON` setting is no longer used; restaurants come di
 - Uncertain submissions are checked against reservation history; they are not reported as successful merely because HTTP returned 200.
 - SQLite records each meal separately and scheduler timestamps prevent duplicate reminders after restart.
 
-## Signing-key prompt
-
-Setup asks for the ONOU signing key using hidden input and links to this README for configuration guidance. Enter keeps an already configured key. A fresh server requires a key supplied through an authorized integration configuration. No key value or extraction instructions are published here; it is not derived from student credentials.
